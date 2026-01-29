@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Mágica de Cuartiles y Percentiles</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffcc00, #ff6699);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 8px solid #4a90e2;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ff3366;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #ffcc00;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #4a90e2;
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+        }
+        
+        .explanation {
+            background-color: #e8f4ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 3px dashed #4a90e2;
+        }
+        
+        .explanation h2 {
+            color: #ff3366;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .concept {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: white;
+        }
+        
+        .concept-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .calculator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .results-section {
+            background-color: #f9f9f9;
+            border-radius: 20px;
+            padding: 25px;
+            border: 4px solid #ffcc00;
+        }
+        
+        .input-section h3, .results-section h3 {
+            color: #4a90e2;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        #numbersInput {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            border: 3px solid #4a90e2;
+            margin-bottom: 20px;
+        }
+        
+        .percentile-input {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        #percentileInput {
+            flex-grow: 1;
+            padding: 12px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            border: 3px solid #ff3366;
+            margin-right: 10px;
+        }
+        
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #ff3366;
+            transform: scale(1.05);
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(to right, #4a90e2, #ff3366);
+            font-size: 1.4rem;
+            padding: 18px;
+            margin-top: 10px;
+        }
+        
+        .results {
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            background-color: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-left: 8px solid;
+            font-size: 1.2rem;
+        }
+        
+        .q1 { border-left-color: #ff3366; }
+        .q2 { border-left-color: #4a90e2; }
+        .q3 { border-left-color: #ffcc00; }
+        .percentile { border-left-color: #33cc33; }
+        
+        .result-label {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .result-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ff3366;
+            margin-top: 5px;
+        }
+        
+        .visualization {
+            background-color: #f0f8ff;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 4px solid #33cc33;
+            text-align: center;
+        }
+        
+        .visualization h3 {
+            color: #33cc33;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+        }
+        
+        .number-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            position: relative;
+            height: 80px;
+        }
+        
+        .number-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .number-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+        }
+        
+        .line-connector {
+            position: absolute;
+            height: 5px;
+            background-color: #4a90e2;
+            top: 20px;
+            left: 0;
+            right: 0;
+            z-index: 1;
+        }
+        
+        .division {
+            position: absolute;
+            height: 60px;
+            width: 4px;
+            background-color: #ff3366;
+            top: 10px;
+            z-index: 1;
+        }
+        
+        .division-label {
+            position: absolute;
+            top: -25px;
+            font-weight: bold;
+            color: #ff3366;
+            white-space: nowrap;
+        }
+        
+        .instructions {
+            background-color: #fff9e6;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 3px solid #ffcc00;
+        }
+        
+        .instructions h3 {
+            color: #ff9933;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #4a90e2;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Calculadora Mágica de Cuartiles y Percentiles</h1>
+        <p class="subtitle">¡Aprende a dividir números como si fuera un pastel! 🍰</p>
+        
+        <div class="explanation">
+            <h2>¿Qué son los Cuartiles y Percentiles?</h2>
+            <div class="concept">
+                <div class="concept-icon">📊</div>
+                <div>
+                    <strong>CUARTILES</strong>: Dividen los números en <strong>4 partes iguales</strong>, como cortar un pastel en 4 trozos.
+                    <br>Q1 = Primer corte (25%), Q2 = Corte del medio (50%), Q3 = Tercer corte (75%).
+                </div>
+            </div>
+            <div class="concept">
+                <div class="concept-icon">🎯</div>
+                <div>
+                    <strong>PERCENTILES</strong>: Dividen los números en <strong>100 partes iguales</strong>.
+                    <br>P25 = Q1, P50 = Q2, P75 = Q3. ¡Puedes elegir cualquier número del 1 al 100!
+                </div>
+            </div>
+        </div>
+        
+        <div class="calculator">
+            <div class="input-section">
+                <h3>📝 Pon tus números aquí</h3>
+                <label for="numbersInput">Escribe números separados por comas:</label>
+                <input type="text" id="numbersInput" value="5, 10, 15, 20, 25, 30, 35, 40, 45, 50" placeholder="Ejemplo: 5, 10, 15, 20">
+                
+                <div class="percentile-input">
+                    <label for="percentileInput">¿Qué percentil quieres calcular? (1-100):</label>
+                    <input type="number" id="percentileInput" min="1" max="100" value="90">
+                </div>
+                
+                <button id="calculateBtn" class="calculate-btn">¡CALCULAR TODO! ✨</button>
+            </div>
+            
+            <div class="results-section">
+                <h3>📊 Resultados Mágicos</h3>
+                <div class="results">
+                    <div class="result-item q1">
+                        <div class="result-label">Q1 - Primer Cuartil (25%):</div>
+                        <div class="result-value" id="q1Result">Esperando...</div>
+                    </div>
+                    
+                    <div class="result-item q2">
+                        <div class="result-label">Q2 - Segundo Cuartil (50%):</div>
+                        <div class="result-value" id="q2Result">Esperando...</div>
+                    </div>
+                    
+                    <div class="result-item q3">
+                        <div class="result-label">Q3 - Tercer Cuartil (75%):</div>
+                        <div class="result-value" id="q3Result">Esperando...</div>
+                    </div>
+                    
+                    <div class="result-item percentile">
+                        <div class="result-label" id="percentileLabel">P90 - Percentil 90:</div>
+                        <div class="result-value" id="percentileResult">Esperando...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="visualization">
+            <h3>📈 Línea de Números Mágica</h3>
+            <div id="numberLine" class="number-line">
+                <!-- La línea de números se generará aquí con JavaScript -->
+                <div class="line-connector"></div>
+            </div>
+            <p>¡Los colores muestran cómo se dividen los números en partes iguales!</p>
+        </div>
+        
+        <div class="instructions">
+            <h3>📖 Instrucciones para usar la calculadora</h3>
+            <ol>
+                <li>Escribe tus números en el cuadro de arriba, separados por comas.</li>
+                <li>Si quieres, cambia el percentil que deseas calcular.</li>
+                <li>Haz clic en el botón <strong>"¡CALCULAR TODO!"</strong>.</li>
+                <li>¡Observa los resultados y la línea de números mágica!</li>
+                <li>Prueba con diferentes números y percentiles para aprender más.</li>
+            </ol>
+        </div>
+        
+        <footer>
+            <p>✨ Creado para que los niños aprendan estadísticas de forma divertida ✨</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const calculateBtn = document.getElementById('calculateBtn');
+            const numbersInput = document.getElementById('numbersInput');
+            const percentileInput = document.getElementById('percentileInput');
+            const q1Result = document.getElementById('q1Result');
+            const q2Result = document.getElementById('q2Result');
+            const q3Result = document.getElementById('q3Result');
+            const percentileResult = document.getElementById('percentileResult');
+            const percentileLabel = document.getElementById('percentileLabel');
+            const numberLine = document.getElementById('numberLine');
+            
+            // Calcular al cargar la página
+            calculateAll();
+            
+            // Calcular al hacer clic en el botón
+            calculateBtn.addEventListener('click', calculateAll);
+            
+            // Calcular al cambiar el percentil
+            percentileInput.addEventListener('change', calculateAll);
+            
+            function calculateAll() {
+                // Obtener los números del input
+                const inputText = numbersInput.value;
+                let numbers = inputText.split(',').map(num => parseFloat(num.trim())).filter(num => !isNaN(num));
+                
+                // Si no hay números, usar los del ejemplo
+                if (numbers.length === 0) {
+                    numbers = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+                    numbersInput.value = "5, 10, 15, 20, 25, 30, 35, 40, 45, 50";
+                }
+                
+                // Ordenar los números
+                numbers.sort((a, b) => a - b);
+                
+                // Obtener el percentil deseado
+                const percentile = parseInt(percentileInput.value);
+                if (percentile < 1) percentileInput.value = 1;
+                if (percentile > 100) percentileInput.value = 100;
+                
+                // Calcular cuartiles y percentil
+                const q1 = calculatePercentile(numbers, 25);
+                const q2 = calculatePercentile(numbers, 50);
+                const q3 = calculatePercentile(numbers, 75);
+                const p = calculatePercentile(numbers, percentile);
+                
+                // Mostrar resultados
+                q1Result.textContent = q1;
+                q2Result.textContent = q2;
+                q3Result.textContent = q3;
+                percentileResult.textContent = p;
+                percentileLabel.textContent = `P${percentile} - Percentil ${percentile}:`;
+                
+                // Dibujar la línea de números
+                drawNumberLine(numbers, q1, q2, q3);
+            }
+            
+            function calculatePercentile(numbers, percentile) {
+                // Método de interpolación lineal
+                const n = numbers.length;
+                const pos = (percentile / 100) * (n - 1) + 1;
+                
+                const k = Math.floor(pos) - 1;
+                const d = pos - Math.floor(pos);
+                
+                if (k < 0) return numbers[0];
+                if (k >= n - 1) return numbers[n - 1];
+                
+                return numbers[k] + d * (numbers[k + 1] - numbers[k]);
+            }
+            
+            function drawNumberLine(numbers, q1, q2, q3) {
+                // Limpiar la línea de números anterior
+                numberLine.innerHTML = '<div class="line-connector"></div>';
+                
+                // Calcular posiciones de las divisiones
+                const min = numbers[0];
+                const max = numbers[numbers.length - 1];
+                const range = max - min;
+                
+                // Añadir cada número a la línea
+                numbers.forEach((num, index) => {
+                    const position = ((num - min) / range) * 90 + 5; // En porcentaje
+                    
+                    const numberItem = document.createElement('div');
+                    numberItem.className = 'number-item';
+                    numberItem.style.left = `${position}%`;
+                    
+                    // Determinar color según el cuartil
+                    let color;
+                    if (num <= q1) color = '#ff3366'; // Rojo para Q1
+                    else if (num <= q2) color = '#4a90e2'; // Azul para Q2
+                    else if (num <= q3) color = '#ffcc00'; // Amarillo para Q3
+                    else color = '#33cc33'; // Verde para Q4
+                    
+                    numberItem.innerHTML = `
+                        <div class="number-circle" style="background-color: ${color}">${num}</div>
+                        <div>${index + 1}º</div>
+                    `;
+                    
+                    numberLine.appendChild(numberItem);
+                });
+                
+                // Añadir líneas divisorias para los cuartiles
+                const addDivision = (value, label, positionPercent) => {
+                    const division = document.createElement('div');
+                    division.className = 'division';
+                    division.style.left = `${positionPercent}%`;
+                    
+                    const divisionLabel = document.createElement('div');
+                    divisionLabel.className = 'division-label';
+                    divisionLabel.textContent = label;
+                    divisionLabel.style.left = `${positionPercent}%`;
+                    
+                    numberLine.appendChild(division);
+                    numberLine.appendChild(divisionLabel);
+                };
+                
+                // Calcular posiciones de los cuartiles
+                const q1Pos = ((q1 - min) / range) * 90 + 5;
+                const q2Pos = ((q2 - min) / range) * 90 + 5;
+                const q3Pos = ((q3 - min) / range) * 90 + 5;
+                
+                // Añadir las divisiones
+                if (q1 > min && q1 < max) addDivision(q1, "Q1", q1Pos);
+                if (q2 > min && q2 < max) addDivision(q2, "Q2", q2Pos);
+                if (q3 > min && q3 < max) addDivision(q3, "Q3", q3Pos);
+                
+                // Añadir etiquetas de min y max
+                const minLabel = document.createElement('div');
+                minLabel.className = 'division-label';
+                minLabel.textContent = "Mín";
+                minLabel.style.left = '5%';
+                minLabel.style.top = '60px';
+                
+                const maxLabel = document.createElement('div');
+                maxLabel.className = 'division-label';
+                maxLabel.textContent = "Máx";
+                maxLabel.style.left = '95%';
+                maxLabel.style.top = '60px';
+                
+                numberLine.appendChild(minLabel);
+                numberLine.appendChild(maxLabel);
+            }
+        });
+    </script>
+</body>
+</html>
